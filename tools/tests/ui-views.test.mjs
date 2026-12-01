@@ -5,6 +5,24 @@ import { crearSeguimiento } from '../../js/commands.js';
 import * as actividad from '../../js/views/actividad.js';
 import * as sesiones from '../../js/views/sesiones.js';
 import * as insights from '../../js/views/insights.js';
+import * as dispositivo from '../../js/views/dispositivo.js';
+
+test('lcd_contador', () => {                           // Review Focus 5
+  assert.deepEqual(dispositivo.contadorLcd('A ESTUDIAR!'), { texto: '11/16', puedeEnviar: true });
+  assert.equal(dispositivo.contadorLcd('X'.repeat(16)).puedeEnviar, true);
+  assert.deepEqual(dispositivo.contadorLcd('X'.repeat(17)), { texto: '17/16', puedeEnviar: false });
+  assert.equal(dispositivo.contadorLcd('').puedeEnviar, false);
+});
+
+test('dispositivo_campos', () => {
+  const s = crearStore();
+  s.config = { duracion_enfoque_min: 25, duracion_descanso_min: 5, umbral_distancia_cm: 8, luz_minima_pct: 40, temp_maxima_c: 28, intervalo_lectura_s: 30, modo_silencioso: false };
+  const r = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [], addEventListener() {} };
+  dispositivo.render(r, s, { id: 'OVERDRIVE-SIM', seguimiento: crearSeguimiento(), api: { data: {}, auth: {} }, filtro: { sessionId: null } });
+  assert.match(r.innerHTML, /min="1" max="120"/);
+  assert.match(r.innerHTML, /segundos · 5–600/);
+  assert.match(r.innerHTML, /Sin cambios pendientes/);
+});
 
 const raiz = () => ({ innerHTML: '', querySelector: () => null, querySelectorAll: () => [], addEventListener() {} });
 const ctx = (extra = {}) => ({

@@ -15,21 +15,11 @@ import * as sesiones from './views/sesiones.js';
 import * as ambiente from './views/ambiente.js';
 import * as actividad from './views/actividad.js';
 import * as insights from './views/insights.js';
+import * as dispositivo from './views/dispositivo.js';
 
 const CLAVE_DISPOSITIVO = 'overdrive_dispositivo';
 
-const pendiente = (nombre) => ({
-  render(root) { root.innerHTML = `<div class="pagehead"><h1 class="serif">${nombre}</h1></div><p class="empty">Cargando…</p>`; },
-});
-
-const VISTAS = {
-  inicio,
-  sesiones,
-  ambiente,
-  actividad,
-  insights,
-  dispositivo: pendiente('Dispositivo'),
-};
+const VISTAS = { inicio, sesiones, ambiente, actividad, insights, dispositivo };
 
 let api;
 let store = crearStore();
