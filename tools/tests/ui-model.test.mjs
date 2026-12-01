@@ -49,6 +49,18 @@ test('timer_desconectado_sin_filas', () => {           // Review Focus 2
   assert.equal(viejo.fase, 'desconectado'); assert.equal(viejo.alerta, false);
 });
 
+test('timer_duracion_cambiada_a_media_sesion', () => {  // Final review #1
+  const corta = { ...cfg, duracion_enfoque_min: 15, duracion_descanso_min: 1 };
+  const v = vistaTimer({ estado: est('enfoque', 1400), config: corta, ahora: T, planeadaMin: 25 });
+  assert.equal(v.sub, 'de 25:00');
+  assert.ok(Math.abs(v.progreso - 1400 / 1500) < 1e-9);
+  assert.deepEqual(v.leds, { encendidos: 1, modo: 'ambar' });
+  const sinSesion = vistaTimer({ estado: est('enfoque', 1400), config: corta, ahora: T });
+  assert.ok(sinSesion.progreso <= 1 && sinSesion.leds.encendidos >= 0);
+  const descanso = vistaTimer({ estado: est('descanso', 290), config: corta, ahora: T });
+  assert.ok(descanso.progreso <= 1);
+});
+
 test('timer_pendiente_deshabilita', () => {
   const v = vistaTimer({ estado: est('enfoque', 600), config: cfg, ahora: T, pendiente: true });
   assert.ok(v.botones.every(b => !b.habilitado));

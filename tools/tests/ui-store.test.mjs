@@ -102,6 +102,32 @@ test('seguimiento_por_origen', () => {
   assert.equal(seg.linea('dispositivo').tipo, 'sonar_buzzer');
 });
 
+test('seguimiento_enviando_cuenta_como_pendiente', () => {  // Final review #2
+  const r = reloj();
+  const seg = crearSeguimiento({ ahora: r.ahora });
+  seg.iniciarEnvio('iniciar', 'inicio');
+  assert.equal(seg.pendiente(), true);
+  assert.deepEqual(seg.linea('inicio'), { tipo: 'iniciar', texto: 'enviando…', tono: 'mut' });
+  seg.enviado({ id: 5, tipo: 'iniciar', estado: 'pendiente' }, 'inicio');
+  assert.equal(seg.pendiente(), true);
+  seg.iniciarEnvio('detener', 'inicio');
+  seg.error('inicio', 'falló la red');
+  seg.actualizado({ id: 5, estado: 'ejecutado' });
+  assert.equal(seg.pendiente(), false);
+});
+
+test('seguimiento_resultado_antes_que_insert', () => {     // Final review #4
+  const r = reloj();
+  const seg = crearSeguimiento({ ahora: r.ahora });
+  seg.iniciarEnvio('iniciar', 'inicio');
+  seg.actualizado({ id: 7, tipo: 'iniciar', estado: 'ejecutado' });   // Realtime gana a la respuesta HTTP
+  seg.enviado({ id: 7, tipo: 'iniciar', estado: 'pendiente' }, 'inicio');
+  assert.equal(seg.pendiente(), false);
+  assert.equal(seg.linea('inicio').texto, 'ejecutado');
+  r.avanzar(10_001);
+  assert.notEqual(seg.linea('inicio')?.texto, 'el dispositivo no respondió');
+});
+
 test('seguimiento_error_y_sembrar', () => {
   const r = reloj();
   const seg = crearSeguimiento({ ahora: r.ahora });

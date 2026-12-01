@@ -216,6 +216,11 @@ export function render(root, store, ctx) {
 export function tick(root, store, ctx) {
   const cmd = root.querySelector?.('#d-cmd');
   if (!cmd) return;
+  // Mismo patrón que Inicio: los controles se bloquean mientras hay un comando en vuelo.
+  const ocupado = ctx.seguimiento.pendiente();
+  root.querySelectorAll('[data-accion="recargar"],[data-accion="buzzer"],[data-accion="led"]').forEach((b) => { b.disabled = ocupado; });
+  const lcd = root.querySelector('[data-accion="lcd"]');
+  if (lcd) lcd.disabled = ocupado || !contadorLcd(local.lcd).puedeEnviar;
   const linea = ctx.seguimiento.linea('dispositivo');
   cmd.className = `cmdline ${linea?.tono ?? ''}`;
   cmd.innerHTML = linea ? `${linea.tipo ? `<span class="mono">${escapeHtml(linea.tipo)}</span>` : ''}<span>${escapeHtml(linea.texto)}</span>` : '';

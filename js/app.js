@@ -48,12 +48,20 @@ const ctx = {
     irA(tab);
   },
   async enviar(tipo, parametros = {}, origen = 'inicio') {
+    if (seguimiento.pendiente()) return; // un comando a la vez: evita doble clic y comandos encimados
+    const id = idActual;
+    const seg = seguimiento;
+    seg.iniciarEnvio(tipo, origen);
+    tick();
     try {
-      const fila = await api.commands.send(idActual, tipo, parametros);
-      seguimiento.enviado(fila, origen);
-      renderTabs(aplicarCambio(store, 'comando', fila, 'INSERT'));
+      const fila = await api.commands.send(id, tipo, parametros);
+      if (id !== idActual) return;
+      seg.enviado(fila, origen);
+      // Si Realtime ya trajo el resultado, no lo pises con la fila 'pendiente' del insert.
+      const previo = store.comandos.find((c) => c.id === fila.id);
+      if (!previo || previo.estado === 'pendiente') renderTabs(aplicarCambio(store, 'comando', fila, 'INSERT'));
     } catch (err) {
-      seguimiento.error(origen, `No se pudo enviar «${tipo}»: ${err.message}`);
+      if (id === idActual) seg.error(origen, `No se pudo enviar «${tipo}»: ${err.message}`);
     }
     tick();
   },
@@ -91,7 +99,14 @@ function tick() {
   const con = lineaConexion(store.canal, t.desconectado);
   const el = document.getElementById('conexion');
   if (el) { el.textContent = con.texto; el.className = `live ${con.tono}`; }
-  actualizarAlerta(vistaTimer({ estado: store.estado, config: store.config, ahora }), store.estado, ahora);
+  actualizarAlerta(vistaTimer({ estado: store.estado, config: store.config, ahora, planeadaMin: planeadaMin(store) }), store.estado, ahora);
+  const detener = document.getElementById('alert-detener');
+  if (detener) detener.disabled = seguimiento.pendiente();
+}
+
+export function planeadaMin(s) {
+  const id = s.estado?.sesion_id;
+  return id == null ? null : s.sesiones.find((x) => x.id === id)?.duracion_planeada_min ?? null;
 }
 
 // Cada lectura falla por separado: una vista caída no tumba las demás.

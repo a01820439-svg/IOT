@@ -15,7 +15,7 @@ function cablear(root) {
   root.addEventListener('click', async (e) => {
     const el = e.target.closest?.('[data-cmd],[data-enfoque],[data-go]');
     if (!el || !ctxActual || el.disabled) return;
-    if (el.dataset.cmd) return ctxActual.enviar(el.dataset.cmd, {}, 'inicio');
+    if (el.dataset.cmd) { el.disabled = true; return ctxActual.enviar(el.dataset.cmd, {}, 'inicio'); }
     if (el.dataset.go) return ctxActual.ir(el.dataset.go);
     if (el.dataset.enfoque) {
       const minutos = Number(el.dataset.enfoque);
@@ -120,7 +120,8 @@ export function tick(root, store, ctx, ahora = Date.now()) {
   ctxActual = ctx;
   const $ = (id) => root.querySelector?.(`#${id}`);
   if (!$('t-reloj')) return;
-  const v = vistaTimer({ estado: store.estado, config: store.config, ahora, pendiente: ctx.seguimiento.pendiente() });
+  const sesion = store.estado?.sesion_id != null ? store.sesiones.find((s) => s.id === store.estado.sesion_id) : null;
+  const v = vistaTimer({ estado: store.estado, config: store.config, ahora, pendiente: ctx.seguimiento.pendiente(), planeadaMin: sesion?.duracion_planeada_min ?? null });
 
   $('t-reloj').textContent = v.reloj;
   $('t-sub').textContent = v.sub;
