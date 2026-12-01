@@ -11,6 +11,10 @@ import { iniciarTabs, irA, PESTANAS } from './tabs.js';
 import { actualizarAlerta } from './alert.js';
 import { renderLogin } from './views/login.js';
 import * as inicio from './views/inicio.js';
+import * as sesiones from './views/sesiones.js';
+import * as ambiente from './views/ambiente.js';
+import * as actividad from './views/actividad.js';
+import * as insights from './views/insights.js';
 
 const CLAVE_DISPOSITIVO = 'overdrive_dispositivo';
 
@@ -20,10 +24,10 @@ const pendiente = (nombre) => ({
 
 const VISTAS = {
   inicio,
-  sesiones: pendiente('Sesiones'),
-  ambiente: pendiente('Ambiente'),
-  actividad: pendiente('Actividad'),
-  insights: pendiente('Insights'),
+  sesiones,
+  ambiente,
+  actividad,
+  insights,
   dispositivo: pendiente('Dispositivo'),
 };
 
@@ -46,6 +50,9 @@ const ctx = {
   ir(tab, opciones = {}) {
     if ('sessionId' in opciones) {
       ctx.filtro.sessionId = opciones.sessionId;
+      store.filtradas = null;
+      delete store.errores.filtradas;
+      renderTabs(['actividad', 'sesiones']); // muestra "Cargando la sesión…" de inmediato
       recargar(['filtradas']);
     }
     irA(tab);
