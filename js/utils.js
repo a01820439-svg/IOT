@@ -42,6 +42,17 @@ export function formatTimeOnly(isoStr) {
   });
 }
 
+// Segundos → "mm:ss" (los minutos no se limitan a 59: 3000 s → "50:00")
+export function formatReloj(segundos) {
+  const s = Math.max(0, Math.floor(Number(segundos) || 0));
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+// Date → "HH:MM" en hora local, formato 24 h
+export function formatHora(date) {
+  return date.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
 // Calcula racha de días consecutivos con al menos una sesión completada
 export function computeStreakDays(sessions) {
   const completedDays = new Set();
