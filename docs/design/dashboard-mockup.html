@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overdrive — maqueta Cuaderno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root, [data-theme="light"] {
+    --bg:#f4f1ea; --ink:#1c1b19; --mut:#6f6a60; --faint:#a39d92; --rule:#d9d3c7; --soft:#e6e0d4; --tom:#d9432b; --on-tom:#fff; --field:#fbf9f4;
+  }
+  [data-theme="dark"] {
+    --bg:#171614; --ink:#ece6da; --mut:#8f887c; --faint:#5f5a51; --rule:#2f2c27; --soft:#25231f; --tom:#ec5a3f; --on-tom:#170d0a; --field:#1e1d1a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.45 'IBM Plex Sans', system-ui, sans-serif; transition: background .2s, color .2s; }
+  .serif { font-family: 'Instrument Serif', serif; font-weight: 400; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+  .mut { color: var(--mut); }
+  .tom { color: var(--tom); }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+  /* mock-only strip */
+  .mockbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 8px 32px; font-size: 12px; background: repeating-linear-gradient(45deg, var(--soft), var(--soft) 8px, transparent 8px, transparent 16px); border-bottom: 1px dashed var(--rule); color: var(--mut); }
+  .mockbar b { color: var(--ink); font-weight: 500; }
+  .mockbar button { border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px; background: var(--bg); font-size: 12px; }
+  .mockbar button.on { border-color: var(--ink); }
+
+  /* navbar */
+  header { position: sticky; top: 0; background: var(--bg); z-index: 5; }
+  .bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 32px; max-width: 1180px; margin: 0 auto; padding: 18px 32px 0; }
+  .brand { font-size: 30px; font-style: italic; line-height: 1; }
+  nav { display: flex; gap: 26px; align-self: end; overflow-x: auto; }
+  nav button { padding: 0 0 12px; color: var(--mut); border-bottom: 2px solid transparent; white-space: nowrap; }
+  nav button:hover { color: var(--ink); }
+  nav button.on { color: var(--ink); font-weight: 500; border-color: var(--tom); }
+  .tools { display: flex; align-items: center; gap: 18px; font-size: 12.5px; color: var(--mut); }
+  .tools select { font: inherit; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--rule); padding: 2px 0; }
+  .tools select option { background: var(--bg); }
+  .live::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); margin-right: 7px; vertical-align: 1px; animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  .theme { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; padding: 2px; }
+  .theme button { padding: 3px 10px; border-radius: 999px; font-size: 12px; color: var(--mut); }
+  .theme button.on { background: var(--ink); color: var(--bg); }
+  .hr { height: 1px; background: var(--rule); max-width: 1116px; margin: 0 auto; }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 0 32px 64px; }
+  section.tab { display: none; }
+  section.tab.on { display: block; }
+  .pagehead { display: flex; justify-content: space-between; align-items: baseline; padding: 30px 0 18px; border-bottom: 1px solid var(--rule); }
+  .pagehead h1 { margin: 0; font-size: 40px; line-height: 1; }
+  .pagehead p { margin: 0; color: var(--mut); font-size: 13px; }
+  h2 { font-size: 24px; margin: 0 0 4px; }
+  .lbl { font-size: 11.5px; color: var(--mut); letter-spacing: .02em; }
+  .cols { display: grid; gap: 0; }
+  .cols > * + * { border-left: 1px solid var(--rule); }
+  .pad { padding: 24px 28px; }
+  .pad:first-child { padding-left: 0; }
+  .pad:last-child { padding-right: 0; }
+  .btn { display: inline-block; font-size: 13px; font-weight: 500; padding: 9px 18px; border-radius: 999px; background: var(--tom); color: var(--on-tom); }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--rule); font-weight: 400; }
+  .btn.off { background: transparent; color: var(--faint); border: 1px solid var(--rule); cursor: not-allowed; font-weight: 400; }
+  .chip { font: 12px 'IBM Plex Mono', monospace; padding: 5px 11px; border: 1px solid var(--rule); border-radius: 999px; color: var(--mut); }
+  .chip.on { border-color: var(--ink); color: var(--ink); }
+  .stat b { display: block; font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 36px; line-height: 1.05; }
+  .stat span { font-size: 12px; color: var(--mut); }
+  .statrow { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--rule); }
+  .statrow .stat { padding: 18px 0; }
+  .statrow .stat + .stat { padding-left: 24px; border-left: 1px solid var(--rule); }
+
+  /* meters */
+  .meter { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; padding: 12px 0; border-bottom: 1px solid var(--soft); align-items: baseline; }
+  .meter:last-child { border-bottom: 0; }
+  .meter .v { font-family: 'IBM Plex Mono', monospace; font-size: 15px; }
+  .meter .bar2 { grid-column: 1 / -1; height: 3px; background: var(--soft); position: relative; margin-top: 4px; }
+  .meter .bar2 i { position: absolute; inset: 0 auto 0 0; background: var(--ink); opacity: .85; }
+  .meter .bar2 u { position: absolute; top: -3px; width: 1.5px; height: 9px; background: var(--tom); }
+  .meter .note { grid-column: 1 / -1; font-size: 11.5px; color: var(--mut); }
+  .meter.bad .v, .meter.bad .note { color: var(--tom); }
+
+  /* timer */
+  .timer { display: grid; grid-template-columns: 260px 1fr; gap: 34px; align-items: center; }
+  .ring { position: relative; width: 260px; height: 260px; }
+  .ring svg { position: absolute; inset: 0; }
+  .ring .t { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring .t b { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 78px; line-height: 1; }
+  .ring .t span { font-size: 12px; color: var(--mut); }
+  .leds { display: flex; gap: 5px; margin: 16px 0 6px; }
+  .leds i { width: 22px; height: 6px; border-radius: 2px; background: var(--soft); }
+  .leds i.lit { background: #e9a23b; }
+  .leds.red i { background: var(--tom); animation: pulse 1s infinite; }
+  .leds.green i { background: #6fae7a; animation: pulse 3s infinite; }
+  .toast { margin-top: 18px; padding: 10px 0 0; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--mut); display: flex; gap: 10px; }
+  .toast .mono { color: var(--ink); }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-weight: 400; font-size: 11.5px; color: var(--mut); padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule); }
+  td { padding: 11px 12px 11px 0; border-bottom: 1px solid var(--soft); }
+  td.mono, th.r, td.r { text-align: right; }
+  tr.sel td { background: var(--soft); }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover td { background: var(--soft); }
+  .st-ab { color: var(--tom); }
+  .st-run { font-style: italic; }
+
+  /* charts */
+  .chart { display: flex; align-items: flex-end; gap: 6px; height: 150px; padding-top: 10px; border-bottom: 1px solid var(--rule); }
+  .chart div { flex: 1; background: var(--ink); opacity: .85; min-height: 2px; position: relative; }
+  .chart div.today { background: var(--tom); opacity: 1; }
+  .axis { display: flex; gap: 6px; font: 10.5px 'IBM Plex Mono', monospace; color: var(--faint); margin-top: 6px; }
+  .axis span { flex: 1; text-align: center; }
+
+  /* insights */
+  .ins { display: grid; grid-template-columns: 70px 1fr 220px; gap: 24px; padding: 26px 0; border-bottom: 1px solid var(--rule); }
+  .ins .n { font-family: 'Instrument Serif', serif; font-size: 44px; line-height: .9; color: var(--faint); }
+  .ins h3 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 26px; line-height: 1.15; margin: 0 0 8px; }
+  .ins p { margin: 0; color: var(--mut); max-width: 60ch; }
+  .ins .ev { font-size: 12px; color: var(--mut); border-left: 1px solid var(--rule); padding-left: 16px; }
+  .ins .ev b { display: block; font-family: 'IBM Plex Mono', monospace; font-weight: 400; color: var(--ink); font-size: 13px; margin-bottom: 4px; }
+
+  /* timeline */
+  .tl { list-style: none; margin: 0; padding: 0; }
+  .tl li { display: grid; grid-template-columns: 64px 70px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--soft); font-size: 13px; }
+  .tl .when { font: 12px 'IBM Plex Mono', monospace; color: var(--mut); }
+  .tl .who { font: 12px 'IBM Plex Mono', monospace; }
+  .pill-st { font-size: 11.5px; font-family: 'IBM Plex Mono', monospace; }
+  .pill-st.wait { color: var(--mut); font-style: italic; }
+  .pill-st.no { color: var(--tom); }
+
+  /* forms */
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+  .field { padding: 12px 0; border-bottom: 1px solid var(--soft); display: grid; grid-template-columns: 1fr 110px; align-items: center; gap: 4px 12px; }
+  .field label { font-size: 13px; }
+  .field small { grid-column: 1; font-size: 11.5px; color: var(--mut); }
+  .field input[type=number], .field input[type=text], .in { font: 14px 'IBM Plex Mono', monospace; color: var(--ink); background: var(--field); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 8px; width: 100%; text-align: right; grid-row: span 2; }
+  .in { text-align: left; }
+  .switch { width: 38px; height: 22px; border-radius: 999px; background: var(--soft); border: 1px solid var(--rule); position: relative; justify-self: end; grid-row: span 2; }
+  .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--mut); }
+  .ctl { padding: 16px 0; border-bottom: 1px solid var(--soft); }
+  .ctl h4 { margin: 0 0 10px; font-weight: 500; font-size: 13px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .sw { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--bg); outline: 1px solid var(--rule); }
+  .sw.on { outline: 2px solid var(--ink); }
+
+  /* login */
+  .login { display: none; min-height: calc(100vh - 40px); grid-template-columns: 1.1fr 1fr; }
+  body.show-login .login { display: grid; }
+  body.show-login header, body.show-login main { display: none; }
+  .login .art { border-right: 1px solid var(--rule); padding: 48px; display: flex; flex-direction: column; justify-content: space-between; }
+  .login .art h1 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 64px; line-height: 1; margin: 0; }
+  .login .art p { color: var(--mut); max-width: 42ch; }
+  .login form { align-self: center; justify-self: center; width: min(340px, 90%); display: grid; gap: 14px; }
+  .login label { font-size: 12px; color: var(--mut); display: grid; gap: 6px; }
+  .login .in { padding: 10px 12px; font-family: 'IBM Plex Sans'; }
+  .err { font-size: 12.5px; color: var(--tom); }
+
+  /* alerta: pantalla completa */
+  .flash { position: fixed; inset: 0; pointer-events: none; z-index: 50; display: none; box-shadow: inset 0 0 0 10px var(--tom); }
+  .flash::before { content: ''; position: absolute; inset: 0; background: var(--tom); opacity: 0; animation: flash 1.6s ease-in-out infinite; }
+  @keyframes flash { 0%, 100% { opacity: 0; } 50% { opacity: .32; } }
+  .alertband { display: none; background: var(--tom); color: var(--on-tom); }
+  .alertband .in2 { max-width: 1180px; margin: 0 auto; padding: 14px 32px; display: flex; align-items: center; gap: 22px; }
+  .alertband h3 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 30px; line-height: 1; margin: 0; }
+  .alertband span { font-size: 13px; opacity: .9; }
+  .alertband .mono { font-size: 20px; opacity: 1; }
+  .alertband button { margin-left: auto; border: 1px solid currentColor; border-radius: 999px; padding: 8px 16px; font-size: 13px; font-weight: 500; }
+  body.alerting .flash { display: block; }
+  body.alerting .alertband { display: block; }
+  @media (prefers-reduced-motion: reduce) {
+    .flash::before { animation: none; opacity: .12; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mockbar">
+  <b>Solo maqueta ·</b>
+  Estado del temporizador:
+  <button data-st="enfoque" class="on">Enfoque</button>
+  <button data-st="alerta">Alerta (celular fuera)</button>
+  <button data-st="descanso">Descanso</button>
+  <button data-st="inactivo">Inactivo</button>
+  <button data-st="desconectado">Sin conexión</button>
+  <span style="flex:1"></span>
+  <button id="loginBtn">Ver pantalla de acceso</button>
+</div>
+
+<!-- ============ LOGIN ============ -->
+<div class="login">
+  <div class="art">
+    <div class="serif" style="font-size:28px;font-style:italic">Overdrive</div>
+    <div>
+      <h1>Deja el celular.<br><span class="tom">Empieza a estudiar.</span></h1>
+      <p>Panel de la base OVERDRIVE: sesiones Pomodoro, ambiente de estudio y control del dispositivo en vivo.</p>
+    </div>
+    <div class="lbl">Implementación del IoT · Tec de Monterrey · 2026</div>
+  </div>
+  <form onsubmit="return false">
+    <h2 class="serif" style="font-size:30px">Iniciar sesión</h2>
+    <label>Correo<input class="in" type="email" value="equipo@overdrive.mx"></label>
+    <label>Contraseña<input class="in" type="password" value="••••••••"></label>
+    <span class="err">Correo o contraseña incorrectos.</span>
+    <button class="btn" id="enterBtn" style="justify-self:start">Entrar</button>
+    <span class="lbl">Cuenta única del equipo · sin registro</span>
+  </form>
+</div>
+
+<!-- ============ NAVBAR ============ -->
+<header>
+  <div class="bar">
+    <div class="brand serif">Overdrive</div>
+    <nav>
+      <button data-tab="inicio" class="on">Inicio</button>
+      <button data-tab="sesiones">Sesiones</button>
+      <button data-tab="ambiente">Ambiente</button>
+      <button data-tab="actividad">Actividad</button>
+      <button data-tab="insights">Insights</button>
+      <button data-tab="dispositivo">Dispositivo</button>
+    </nav>
+    <div class="tools">
+      <select><option>OVERDRIVE-01 · base real</option><option>OVERDRIVE-SIM · simulador</option></select>
+      <span class="live" id="liveTxt">en vivo</span>
+      <span class="theme"><button data-th="light">Claro</button><button data-th="dark" class="on">Oscuro</button></span>
+    </div>
+  </div>
+  <div class="hr"></div>
+  <div class="alertband" role="alert">
+    <div class="in2">
+      <h3>¡Regresa el celular a la base!</h3>
+      <span>Sesión 32 en pausa · fuera hace <b class="mono" id="outFor">0:00</b></span>
+      <span>Levantamiento 1 de esta sesión</span>
+      <button>Detener sesión</button>
+    </div>
+  </div>
+</header>
+<div class="flash" aria-hidden="true"></div>
+
+<main>
+
+<!-- ============ INICIO ============ -->
+<section class="tab on" id="inicio">
+  <div class="cols" style="grid-template-columns: 1.25fr 1fr; border-bottom: 1px solid var(--rule)">
+    <div class="pad" style="padding-top:34px">
+      <div class="timer">
+        <div class="ring">
+          <svg viewBox="0 0 260 260"><circle cx="130" cy="130" r="120" fill="none" stroke="var(--soft)" stroke-width="3"/><circle id="arc" cx="130" cy="130" r="120" fill="none" stroke="var(--tom)" stroke-width="3" stroke-dasharray="754" stroke-dashoffset="219" transform="rotate(-90 130 130)" stroke-linecap="round"/></svg>
+          <div class="t"><b id="tTime">17:42</b><span id="tSub">de 25:00</span></div>
+        </div>
+        <div>
+          <div class="lbl" id="tKicker">Sesión 32 · OVERDRIVE-01</div>
+          <h2 class="serif" id="tTitle" style="font-size:32px">Enfocando</h2>
+          <p class="mut" id="tDesc" style="margin:0 0 4px">El celular está en la base. Termina a las 11:24.</p>
+          <div class="leds" id="leds"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="lbl" style="margin-bottom:18px">Tira LED del dispositivo · 3 de 8</div>
+          <div class="row" id="tBtns">
+            <button class="btn">Detener sesión</button>
+            <button class="btn off">Iniciar</button>
+          </div>
+          <div class="row" style="margin-top:14px"><span class="lbl">Enfoque</span><span class="chip">15</span><span class="chip on">25</span><span class="chip">50 min</span><span class="lbl" style="margin-left:6px">aplica desde la siguiente fase</span></div>
+        </div>
+      </div>
+      <div class="toast"><span class="mono">detener</span> enviado · esperando al dispositivo… <span style="margin-left:auto" class="mono mut">#comando 41</span></div>
+    </div>
+    <div class="pad" style="padding-top:28px">
+      <div class="lbl" style="margin-bottom:4px">Ahora en tu escritorio</div>
+      <div class="meter"><span>Celular</span><span class="v">en base · 5.0 cm</span><span class="bar2"><i style="width:22%"></i><u style="left:36%"></u></span><span class="note">umbral 8 cm · 0 levantamientos en esta sesión</span></div>
+      <div class="meter"><span>Temperatura</span><span class="v">24.9 °C</span><span class="bar2"><i style="width:50%"></i><u style="left:56%"></u></span><span class="note">máximo 28 °C</span></div>
+      <div class="meter"><span>Humedad</span><span class="v">50 %</span><span class="bar2"><i style="width:50%"></i><u style="left:65%"></u></span><span class="note">confort 35 – 65 %</span></div>
+      <div class="meter"><span>Luz</span><span class="v">60 %</span><span class="bar2"><i style="width:60%"></i><u style="left:40%"></u></span><span class="note">mínimo 40 %</span></div>
+    </div>
+  </div>
+  <div class="statrow">
+    <div class="stat"><b>43 min</b><span>enfocado hoy</span></div>
+    <div class="stat"><b>1 de 2</b><span>sesiones completadas hoy</span></div>
+    <div class="stat"><b>3</b><span>veces levantaste el celular</span></div>
+    <div class="stat"><b>4 días</b><span>de racha</span></div>
+  </div>
+  <div style="display:grid;grid-template-columns:120px 1fr auto;gap:16px;padding:16px 0;align-items:baseline">
+    <span class="serif mut" style="font-size:18px;font-style:italic">Último aviso</span>
+    <span>La sesión 30 se abandonó con <span class="tom">luz al 33 %</span> y 28.6 °C. Sube la lámpara antes de empezar.</span>
+    <button class="lbl" data-go="insights" style="text-decoration:underline">Ver insights →</button>
+  </div>
+</section>
+
+<!-- ============ SESIONES ============ -->
+<section class="tab" id="sesiones">
+  <div class="pagehead"><h1 class="serif">Sesiones</h1><p>Últimas 20 · OVERDRIVE-01</p></div>
+  <div class="statrow">
+    <div class="stat"><b>24</b><span>sesiones cerradas</span></div>
+    <div class="stat"><b>63 %</b><span>completadas</span></div>
+    <div class="stat"><b>21 min</b><span>enfoque promedio</span></div>
+    <div class="stat"><b>1.4</b><span>levantamientos por sesión</span></div>
+  </div>
+  <div class="cols" style="grid-template-columns: 1.6fr 1fr; border-bottom:1px solid var(--rule)">
+    <div class="pad">
+      <div class="lbl">Minutos enfocados por día · 14 días</div>
+      <div class="chart">
+        <div style="height:40%"></div><div style="height:20%"></div><div style="height:2%"></div><div style="height:60%"></div><div style="height:34%"></div><div style="height:80%"></div><div style="height:20%"></div><div style="height:40%"></div><div style="height:2%"></div><div style="height:20%"></div><div style="height:60%"></div><div style="height:100%"></div><div style="height:50%"></div><div class="today" style="height:34%"></div>
+      </div>
+      <div class="axis"><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span>29</span><span>30</span><span>hoy</span></div>
+    </div>
+    <div class="pad">
+      <div class="lbl">Cuándo te enfocas mejor</div>
+      <div class="chart" style="height:150px;gap:3px">
+        <div style="height:10%"></div><div style="height:30%"></div><div style="height:70%"></div><div style="height:90%"></div><div style="height:60%"></div><div style="height:20%"></div><div style="height:15%"></div><div style="height:45%"></div><div style="height:80%"></div><div style="height:55%"></div><div style="height:25%"></div><div style="height:10%"></div>
+      </div>
+      <div class="axis"><span>8</span><span></span><span>10</span><span></span><span>12</span><span></span><span>14</span><span></span><span>16</span><span></span><span>18</span><span></span></div>
+      <p class="mut" style="font-size:12.5px;margin:10px 0 0">Tus mejores bloques empiezan entre 10 y 11 h: 24 min promedio, 0.6 levantamientos.</p>
+    </div>
+  </div>
+  <div class="row" style="padding:18px 0 6px"><span class="chip on">Todas</span><span class="chip">Completadas</span><span class="chip">Abandonadas</span><span class="lbl" style="margin-left:auto">Clic en una fila para ver sus lecturas y eventos</span></div>
+  <table>
+    <thead><tr><th>Sesión</th><th>Inicio</th><th>Fin</th><th class="r">Planeada</th><th class="r">Enfocado</th><th class="r">Levantamientos</th><th>Estado</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">32</td><td>hoy 10:59</td><td>—</td><td class="r mono">25 min</td><td class="r mono">7m 18s</td><td class="r mono">0</td><td class="st-run">en curso</td></tr>
+      <tr><td class="mono">31</td><td>hoy 09:30</td><td>09:55</td><td class="r mono">25 min</td><td class="r mono">25m 00s</td><td class="r mono">1</td><td>completada</td></tr>
+      <tr class="sel"><td class="mono">30</td><td>hoy 08:40</td><td>08:58</td><td class="r mono">25 min</td><td class="r mono">18m 00s</td><td class="r mono">2</td><td class="st-ab">abandonada</td></tr>
+      <tr><td class="mono">29</td><td>ayer 17:05</td><td>17:30</td><td class="r mono">25 min</td><td class="r mono">25m 00s</td><td class="r mono">0</td><td>completada</td></tr>
+      <tr><td class="mono">28</td><td>ayer 16:10</td><td>16:35</td><td class="r mono">25 min</td><td class="r mono">25m 00s</td><td class="r mono">1</td><td>completada</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ AMBIENTE ============ -->
+<section class="tab" id="ambiente">
+  <div class="pagehead"><h1 class="serif">Ambiente</h1><p>DHT11 + LDR · lectura cada 30 s</p></div>
+  <div class="cols" style="grid-template-columns: repeat(3, 1fr); border-bottom:1px solid var(--rule)">
+    <div class="pad stat"><span>Temperatura</span><b>24.9 °C</b><span>máx. configurado 28 °C · <span class="tom">2 lecturas arriba hoy</span></span></div>
+    <div class="pad stat"><span>Humedad</span><b>50 %</b><span>confort 35 – 65 %</span></div>
+    <div class="pad stat"><span>Luz</span><b>60 %</b><span>mín. 40 % · raw 620</span></div>
+  </div>
+  <div class="pad" style="padding-left:0;padding-right:0;border-bottom:1px solid var(--rule)">
+    <div class="row" style="justify-content:space-between"><span class="lbl">Últimas 3 horas · la línea punteada es tu umbral</span><span class="row"><span class="chip on">Temperatura</span><span class="chip">Humedad</span><span class="chip">Luz</span></span></div>
+    <svg viewBox="0 0 1000 180" style="width:100%;height:180px;margin-top:10px" preserveAspectRatio="none">
+      <line x1="0" y1="50" x2="1000" y2="50" stroke="var(--tom)" stroke-dasharray="4 5" stroke-width="1.2"/>
+      <rect x="160" y="0" width="120" height="180" fill="var(--soft)"/>
+      <polyline fill="none" stroke="var(--ink)" stroke-width="1.6" points="0,110 60,104 120,90 180,52 240,40 300,60 360,96 420,108 480,112 540,100 600,98 660,92 720,96 780,90 840,88 900,94 960,92 1000,90"/>
+      <text x="166" y="170" font-size="12" fill="var(--mut)" font-family="IBM Plex Mono">sesión 30</text>
+      <text x="6" y="44" font-size="12" fill="var(--tom)" font-family="IBM Plex Mono">28 °C</text>
+    </svg>
+    <div class="axis"><span>08:00</span><span>08:30</span><span>09:00</span><span>09:30</span><span>10:00</span><span>10:30</span><span>11:00</span></div>
+  </div>
+  <h2 class="serif" style="margin-top:28px">Ambiente por sesión</h2>
+  <table>
+    <thead><tr><th>Sesión</th><th>Estado</th><th class="r">Temp. prom.</th><th class="r">Humedad prom.</th><th class="r">Luz prom.</th><th class="r">Lecturas fuera de rango</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">31</td><td>completada</td><td class="r mono">24.7 °C</td><td class="r mono">49 %</td><td class="r mono">61 %</td><td class="r mono">0 %</td></tr>
+      <tr><td class="mono">30</td><td class="st-ab">abandonada</td><td class="r mono tom">28.4 °C</td><td class="r mono">55 %</td><td class="r mono tom">34 %</td><td class="r mono tom">58 %</td></tr>
+      <tr><td class="mono">29</td><td>completada</td><td class="r mono">23.9 °C</td><td class="r mono">47 %</td><td class="r mono">66 %</td><td class="r mono">4 %</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ ACTIVIDAD ============ -->
+<section class="tab" id="actividad">
+  <div class="pagehead"><h1 class="serif">Actividad</h1><p class="row">Filtrando: <span class="chip on">Sesión 30 ✕</span></p></div>
+  <div class="cols" style="grid-template-columns: 1fr 1fr 1.2fr">
+    <div class="pad">
+      <h2 class="serif">Comandos</h2>
+      <p class="lbl" style="margin:0 0 8px">Lo que el panel le pidió al dispositivo</p>
+      <ul class="tl">
+        <li><span class="when">11:06</span><span class="who">detener</span><span class="pill-st wait">pendiente…</span></li>
+        <li><span class="when">10:59</span><span class="who">iniciar</span><span class="pill-st">ejecutado · 0.9 s</span></li>
+        <li><span class="when">10:41</span><span class="who">led</span><span class="pill-st">ejecutado · #3b82f6 10 s</span></li>
+        <li><span class="when">10:40</span><span class="who">iniciar</span><span class="pill-st no">rechazado · ya hay sesión</span></li>
+      </ul>
+    </div>
+    <div class="pad">
+      <h2 class="serif">Actuadores</h2>
+      <p class="lbl" style="margin:0 0 8px">LCD, buzzer y tira LED</p>
+      <ul class="tl">
+        <li><span class="when">08:58</span><span class="who">buzzer</span><span>largo · abandono</span></li>
+        <li><span class="when">08:52</span><span class="who">led</span><span>parpadeo rojo · alerta</span></li>
+        <li><span class="when">08:52</span><span class="who">lcd</span><span>«REGRESA EL CEL»</span></li>
+        <li><span class="when">08:40</span><span class="who">lcd</span><span>inicio · sesión 30</span></li>
+      </ul>
+    </div>
+    <div class="pad">
+      <h2 class="serif">Lecturas</h2>
+      <p class="lbl" style="margin:0 0 8px">Sensores durante la sesión 30</p>
+      <table>
+        <thead><tr><th>Hora</th><th class="r">Dist.</th><th class="r">Temp.</th><th class="r">Hum.</th><th class="r">Luz</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">08:57</td><td class="r mono tom">11.2</td><td class="r mono tom">28.6</td><td class="r mono">55</td><td class="r mono tom">33</td></tr>
+          <tr><td class="mono">08:52</td><td class="r mono tom">14.0</td><td class="r mono">28.1</td><td class="r mono">55</td><td class="r mono tom">35</td></tr>
+          <tr><td class="mono">08:47</td><td class="r mono">5.1</td><td class="r mono">27.6</td><td class="r mono">54</td><td class="r mono">41</td></tr>
+          <tr><td class="mono">08:42</td><td class="r mono">5.0</td><td class="r mono">27.0</td><td class="r mono">54</td><td class="r mono">44</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INSIGHTS ============ -->
+<section class="tab" id="insights">
+  <div class="pagehead"><h1 class="serif">Insights</h1><p>Cruce de sesiones, lecturas y tus umbrales</p></div>
+  <div class="ins">
+    <div class="n">01</div>
+    <div><h3>Abandonas cuando hay poca luz o calor.</h3><p>Las dos sesiones abandonadas de esta semana coincidieron con luz por debajo de 40 % o temperatura arriba de 28 °C. Sube la lámpara o ventila antes de empezar.</p></div>
+    <div class="ev"><b>2 de 2</b>abandonos con ambiente fuera de rango</div>
+  </div>
+  <div class="ins">
+    <div class="n">02</div>
+    <div><h3>Tu mejor hora es a media mañana.</h3><p>Los bloques que empiezan entre 10 y 11 h duran 24 min en promedio y casi no levantas el celular. Agenda ahí lo más difícil.</p></div>
+    <div class="ev"><b>0.6</b>levantamientos promedio 10–11 h</div>
+  </div>
+  <div class="ins">
+    <div class="n">03</div>
+    <div><h3>El umbral de 8 cm podría ser muy estricto.</h3><p>Hubo lecturas a 8.5–9 cm con el celular apoyado. Si la base marca falsas alertas, súbelo a 10 cm en Dispositivo.</p></div>
+    <div class="ev"><b>3</b>lecturas entre 8 y 10 cm</div>
+  </div>
+</section>
+
+<!-- ============ DISPOSITIVO ============ -->
+<section class="tab" id="dispositivo">
+  <div class="pagehead"><h1 class="serif">Dispositivo</h1><p>OVERDRIVE-01 · firmware 1.5.0 · última conexión hace 4 s</p></div>
+  <div class="cols" style="grid-template-columns: 1.3fr 1fr">
+    <div class="pad">
+      <h2 class="serif">Configuración</h2>
+      <p class="lbl" style="margin:0 0 6px">El dispositivo la recarga en vivo. Las duraciones aplican desde la siguiente fase.</p>
+      <div class="form">
+        <div class="field"><label>Enfoque</label><input type="number" value="25"><small>minutos · 1–120</small></div>
+        <div class="field"><label>Descanso</label><input type="number" value="5"><small>minutos · 1–60</small></div>
+        <div class="field"><label>Distancia de la base</label><input type="number" value="8"><small>cm · 2–50</small></div>
+        <div class="field"><label>Luz mínima</label><input type="number" value="40"><small>% · 0–100</small></div>
+        <div class="field"><label>Temperatura máxima</label><input type="number" value="28"><small>°C · 10–50</small></div>
+        <div class="field"><label>Intervalo de lectura</label><input type="number" value="30"><small>segundos · 5–600</small></div>
+        <div class="field"><label>Modo silencioso</label><span class="switch"></span><small>sin buzzer</small></div>
+      </div>
+      <div class="row" style="margin-top:18px"><button class="btn">Guardar cambios</button><button class="btn ghost">Recargar en el dispositivo</button><span class="lbl">Sin cambios pendientes</span></div>
+    </div>
+    <div class="pad">
+      <h2 class="serif">Control manual</h2>
+      <div class="ctl"><h4>Buzzer</h4><div class="row"><button class="btn ghost">Corto</button><button class="btn ghost">Largo</button><button class="btn ghost">Melodía</button></div></div>
+      <div class="ctl"><h4>Mensaje en el LCD</h4><div class="row"><input class="in" value="A ESTUDIAR!" style="flex:1"><span class="lbl mono">11/16</span><button class="btn ghost">Enviar 10 s</button></div></div>
+      <div class="ctl"><h4>Tira LED</h4>
+        <div class="row" style="margin-bottom:10px"><span class="chip on">Encendida</span><span class="chip">Parpadeo</span><span class="chip">Apagada</span></div>
+        <div class="row"><span class="sw on" style="background:#e9a23b"></span><span class="sw" style="background:#ec5a3f"></span><span class="sw" style="background:#6fae7a"></span><span class="sw" style="background:#3b82f6"></span><span class="sw" style="background:#f5efe6"></span><span class="lbl mono" style="margin-left:6px">#e9a23b</span><button class="btn ghost" style="margin-left:auto">Aplicar 10 s</button></div>
+      </div>
+      <h2 class="serif" style="margin-top:22px">Salud</h2>
+      <div class="meter"><span>Lecturas en 24 h</span><span class="v">2,880</span></div>
+      <div class="meter"><span>Lecturas con falla</span><span class="v">12 · 0.4 %</span></div>
+      <div class="meter"><span>Eventos de actuadores</span><span class="v">46</span></div>
+      <div class="row" style="margin-top:18px"><button class="btn ghost" id="logoutBtn">Cerrar sesión</button></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  // tabs
+  function go(tab) {
+    $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    $$('section.tab').forEach(s => s.classList.toggle('on', s.id === tab));
+  }
+  $$('nav button').forEach(b => b.onclick = () => go(b.dataset.tab));
+  $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+
+  // theme
+  $$('.theme button').forEach(b => b.onclick = () => {
+    document.documentElement.dataset.theme = b.dataset.th;
+    $$('.theme button').forEach(x => x.classList.toggle('on', x === b));
+  });
+
+  // login preview
+  $('#loginBtn').onclick = () => document.body.classList.toggle('show-login');
+  $('#enterBtn').onclick = () => document.body.classList.remove('show-login');
+  $('#logoutBtn').onclick = () => document.body.classList.add('show-login');
+
+  // timer states (mock)
+  const S = {
+    enfoque:  { time: '17:42', sub: 'de 25:00', kick: 'Sesión 32 · OVERDRIVE-01', title: 'Enfocando', desc: 'El celular está en la base. Termina a las 11:24.', off: 219, leds: 3, cls: '', btns: ['Detener sesión', 'Iniciar'], live: 'en vivo' },
+    alerta:   { time: '17:42', sub: 'en pausa', kick: 'Sesión 32 · levantamiento 1', title: '¡Regresa el celular!', desc: 'El temporizador se detuvo. La base está parpadeando en rojo.', off: 219, leds: 8, cls: 'red', btns: ['Detener sesión', 'Iniciar'], live: 'en vivo' },
+    descanso: { time: '03:10', sub: 'de 5:00 · descanso', kick: 'Sesión 31 completada', title: 'Descansa', desc: 'Buen bloque. Levántate, estírate; el siguiente empieza solo.', off: 477, leds: 8, cls: 'green', btns: ['Saltar descanso', 'Detener'], live: 'en vivo' },
+    inactivo: { time: '25:00', sub: 'listo', kick: 'Sin sesión activa', title: 'Listo para enfocarte', desc: 'Pon el celular en la base o inicia desde aquí.', off: 754, leds: 0, cls: '', btns: ['Iniciar sesión', 'Detener'], live: 'en vivo' },
+    desconectado: { time: '--:--', sub: 'sin datos', kick: 'Último reporte hace 3 min', title: 'Dispositivo sin conexión', desc: 'Revisa que la base esté encendida y con Wi-Fi. Los comandos se entregarán al reconectar.', off: 754, leds: 0, cls: '', btns: ['Iniciar', 'Detener'], live: 'sin conexión' },
+  };
+  function setState(k) {
+    const s = S[k];
+    $('#tTime').textContent = s.time; $('#tSub').textContent = s.sub;
+    $('#tKicker').textContent = s.kick; $('#tTitle').textContent = s.title; $('#tDesc').textContent = s.desc;
+    $('#arc').setAttribute('stroke-dashoffset', s.off);
+    $('#arc').setAttribute('stroke', k === 'descanso' ? 'var(--ink)' : 'var(--tom)');
+    const leds = $('#leds'); leds.className = 'leds ' + s.cls;
+    $$('i', leds).forEach((i, n) => i.classList.toggle('lit', n < s.leds && !s.cls));
+    const [a, b] = $$('#tBtns button');
+    a.textContent = s.btns[0]; b.textContent = s.btns[1];
+    const primaryOn = k !== 'desconectado';
+    a.className = primaryOn ? 'btn' : 'btn off';
+    b.className = k === 'descanso' ? 'btn ghost' : 'btn off';
+    $('#tTitle').classList.toggle('tom', k === 'alerta');
+    $('#liveTxt').textContent = s.live;
+    $('#liveTxt').classList.toggle('tom', k === 'desconectado');
+    $$('.mockbar [data-st]').forEach(x => x.classList.toggle('on', x.dataset.st === k));
+    // alerta: pantalla completa en cualquier pestaña + título de la pestaña del navegador
+    document.body.classList.toggle('alerting', k === 'alerta');
+    document.title = k === 'alerta' ? '⚠ Regresa el celular — Overdrive' : 'Overdrive — maqueta Cuaderno';
+    clearInterval(window._out);
+    if (k === 'alerta') {
+      let s = 0; $('#outFor').textContent = '0:00';
+      window._out = setInterval(() => { s++; $('#outFor').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000);
+    } else {
+      go('inicio');
+    }
+  }
+  $$('.mockbar [data-st]').forEach(b => b.onclick = () => setState(b.dataset.st));
+</script>
+</body>
+</html>
