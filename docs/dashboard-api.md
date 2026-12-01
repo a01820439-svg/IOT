@@ -82,7 +82,7 @@ This inserts a `comando` row and returns it (`estado: 'pendiente'`). The device 
 | `detener` | `{}` | Ends the current session (`abandonada` if during focus). Rejected if idle. |
 | `sonar_buzzer` | `{ patron: 'corto' \| 'largo' \| 'melodia' }` | Plays a sound. |
 | `mensaje_lcd` | `{ texto: string ≤ 16 chars, segundos: number }` | Shows the text on LCD row 2 for that many seconds. |
-| `led` | `{ modo: 'on' \| 'off' \| 'parpadeo', color?: '#rrggbb', segundos: number }` | Overrides the 8-LED RGB strip for that many seconds, in `color` if given (otherwise amber). A badly formatted color is rejected. |
+| `led` | `{ modo: 'on' \| 'off' \| 'parpadeo', color?: '#rrggbb', segundos: number }` | Overrides the 8-LED RGB ring for that many seconds, in `color` if given (otherwise amber). A badly formatted color is rejected. |
 | `recargar_config` | `{}` | Forces the device to re-read `configuracion`. |
 
 ## `tiempoRestante(estado, ahora = Date.now())`
