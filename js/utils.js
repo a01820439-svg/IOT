@@ -53,33 +53,22 @@ export function formatHora(date) {
   return date.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
-// Calcula racha de días consecutivos con al menos una sesión completada
-export function computeStreakDays(sessions) {
-  const completedDays = new Set();
-  for (const s of sessions || []) {
-    if ((s.estado || '').toLowerCase() === 'completada') {
-      const refDate = s.inicio || s.fin || s.registrado_en;
-      if (refDate) {
-        const d = new Date(refDate);
-        if (!Number.isNaN(d.getTime())) {
-          completedDays.add(d.toISOString().slice(0, 10));
-        }
-      }
-    }
-  }
-  if (!completedDays.size) return 0;
+// Fecha local "YYYY-MM-DD" (para comparar con v_enfoque_diario.dia y agrupar por día)
+export function diaLocal(fecha = new Date()) {
+  const d = fecha instanceof Date ? fecha : new Date(fecha);
+  return d.toLocaleDateString('en-CA');
+}
 
-  const sorted = Array.from(completedDays).sort().reverse();
-  let streak = 1;
-  for (let i = 0; i < sorted.length - 1; i++) {
-    const curr = new Date(`${sorted[i]}T00:00:00Z`);
-    const prev = new Date(`${sorted[i + 1]}T00:00:00Z`);
-    const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
-    if (diffDays === 1) {
-      streak += 1;
-    } else {
-      break;
-    }
-  }
-  return streak;
+// "hoy 10:59", "ayer 17:05" o "28 nov 09:30"
+export function formatCuando(isoStr, ahora = new Date()) {
+  if (!isoStr) return '—';
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return '—';
+  const hora = formatHora(d);
+  const hoy = diaLocal(ahora);
+  const ayer = diaLocal(new Date(ahora.getTime() - 86_400_000));
+  const dia = diaLocal(d);
+  if (dia === hoy) return `hoy ${hora}`;
+  if (dia === ayer) return `ayer ${hora}`;
+  return `${d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }).replace('.', '')} ${hora}`;
 }
