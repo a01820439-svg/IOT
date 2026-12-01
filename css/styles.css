@@ -122,8 +122,10 @@ button.chip:hover { color: var(--ink); }
 .ring .t b { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 78px; line-height: 1; font-variant-numeric: tabular-nums; }
 .ring .t span { font-size: 12px; color: var(--mut); }
 .ring circle.arc { transition: stroke-dashoffset .9s linear; }
-.leds { display: flex; gap: 5px; margin: 16px 0 6px; }
-.leds i { width: 22px; height: 6px; border-radius: 2px; background: var(--soft); }
+/* Anillo de 8 LEDs (Freenove, redondo): se enciende en sentido horario desde arriba */
+.ledrow { display: flex; align-items: center; gap: 14px; margin: 14px 0 18px; }
+.leds { position: relative; width: 44px; height: 44px; flex: none; }
+.leds i { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--soft); transform: rotate(calc(var(--k) * 45deg)) translateY(-17px); }
 .leds.ambar i.lit { background: var(--led-ambar); }
 .leds.rojo i { background: var(--tom); animation: pulso 1.6s infinite; }
 .leds.verde i { background: var(--led-verde); animation: pulso 3s infinite; }

@@ -192,7 +192,7 @@ export function render(root, store, ctx) {
             <button type="button" class="btn ghost" data-accion="lcd"${lcd.puedeEnviar ? '' : ' disabled'}>Enviar ${SEGUNDOS} s</button>
           </div>
         </div>
-        <div class="ctl"><h4>Tira LED</h4>
+        <div class="ctl"><h4>Anillo LED</h4>
           <div class="row" style="margin-bottom:10px">
             ${MODOS_LED.map(([m, t]) => `<button type="button" class="chip" data-accion="led-modo" data-modo="${m}" aria-pressed="${local.ledModo === m}">${t}</button>`).join('')}
           </div>

@@ -246,12 +246,14 @@ export function iniciar() {
   document.getElementById('device-select').addEventListener('change', (e) => cambiarDispositivo(e.target.value));
   document.getElementById('alert-detener').addEventListener('click', () => ctx.enviar('detener', {}, 'inicio'));
 
-  let conSesion = null;
+  // onAuthChange también dispara en TOKEN_REFRESHED y al enfocar la pestaña: solo se recarga
+  // y se re-suscribe cuando cambia el usuario (contrato, "Minimal page loop").
+  let usuario;
   api.auth.onAuthChange((session) => {
-    const ahora = Boolean(session);
-    if (ahora === conSesion) return; // TOKEN_REFRESHED y similares no recargan todo
-    conSesion = ahora;
-    if (ahora) entrar(); else salir();
+    const id = session?.user?.id ?? null;
+    if (id === usuario) return;
+    usuario = id;
+    if (id) entrar(); else salir();
   });
 
   setInterval(tick, 1000);

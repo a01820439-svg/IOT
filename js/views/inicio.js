@@ -79,8 +79,10 @@ export function render(root, store, ctx) {
             <div class="lbl" id="t-kicker"></div>
             <h2 class="serif" id="t-titulo" style="font-size:32px"></h2>
             <p class="mut" id="t-texto" style="margin:0 0 4px"></p>
-            <div class="leds" id="t-leds">${'<i></i>'.repeat(8)}</div>
-            <div class="lbl" id="t-leds-lbl" style="margin-bottom:18px"></div>
+            <div class="ledrow">
+              <div class="leds" id="t-leds" aria-hidden="true">${Array.from({ length: 8 }, (_, k) => `<i style="--k:${k}"></i>`).join('')}</div>
+              <div class="lbl" id="t-leds-lbl"></div>
+            </div>
             <div class="row" id="t-botones"></div>
             <div class="row" style="margin-top:14px">
               <span class="lbl">Enfoque</span>
@@ -136,9 +138,9 @@ export function tick(root, store, ctx, ahora = Date.now()) {
   const leds = $('t-leds');
   leds.className = `leds ${v.leds.modo}`;
   [...leds.children].forEach((i, n) => i.classList.toggle('lit', n < v.leds.encendidos));
-  $('t-leds-lbl').textContent = v.leds.modo === 'apagado' ? 'Tira LED del dispositivo · apagada'
-    : v.leds.modo === 'ambar' ? `Tira LED del dispositivo · ${v.leds.encendidos} de 8`
-      : v.leds.modo === 'rojo' ? 'Tira LED del dispositivo · parpadeo rojo' : 'Tira LED del dispositivo · verde';
+  $('t-leds-lbl').textContent = v.leds.modo === 'apagado' ? 'Anillo LED del dispositivo · apagada'
+    : v.leds.modo === 'ambar' ? `Anillo LED del dispositivo · ${v.leds.encendidos} de 8`
+      : v.leds.modo === 'rojo' ? 'Anillo LED del dispositivo · parpadeo rojo' : 'Anillo LED del dispositivo · verde';
 
   const firma = v.botones.map((b) => `${b.etiqueta}|${b.comando}|${b.primario}|${b.habilitado}`).join(';');
   const cont = $('t-botones');
