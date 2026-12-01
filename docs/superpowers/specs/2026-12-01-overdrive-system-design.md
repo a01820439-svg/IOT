@@ -31,7 +31,7 @@ Alexa, multi-user/device management UI, OTA updates, TLS certificate pinning, mo
   - HC-SR04: Trig 26 / Echo 27, with a 1k/2k divider on Echo
   - DHT11: GPIO 4
   - LDR: GPIO 34 (ADC1)
-  - LED: a **Freenove 8 RGB LED Module** (WS2812, addressable). Data on GPIO 13, VCC on 5 V, driven with Adafruit NeoPixel. It's still the `led` actuator in the DB. Idle: off. Focus: an amber bar that fills 1→8 LEDs as the block passes. Alert: all flash red. Break: green breathing.
+  - LED: a **Freenove 8 RGB LED Module** (8 WS2812 LEDs in a ring, D0–D7; IN header S/V/G). S on GPIO 13, V on 5 V, G on GND, OUT unconnected. Driven with Adafruit NeoPixel. It's still the `led` actuator in the DB. Idle: off. Focus: amber LEDs light up one by one around the ring, like a clock, as the block passes. Alert: all flash red. Break: green breathing.
   - No button.
 - The board talks to Supabase project `hryuetvttmewvnkqkedi` with the **publishable key** (anon role).
 - Existing DB:

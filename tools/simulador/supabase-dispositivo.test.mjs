@@ -183,3 +183,24 @@ test('cola_args_perezosos', async () => {
   assert.deepEqual(JSON.parse(f.llamadas[1].init.body), { p_sesion: 9 });
   assert.deepEqual(JSON.parse(f.llamadas[2].init.body), { sesion_id: 9 });
 });
+
+test('rest_pendientes_usa_rpc_con_caducidad', async () => {
+  const f = fetchFalso([{ status: 200, body: '[{"id":3}]' }]);
+  const rest = crearRest({ url: URL, key: KEY, fetchImpl: f });
+  assert.deepEqual(await rest.pendientes('OVERDRIVE-SIM'), [{ id: 3 }]);
+  assert.equal(f.llamadas[0].url, 'https://demo.supabase.co/rest/v1/rpc/comandos_pendientes');
+  assert.deepEqual(JSON.parse(f.llamadas[0].init.body), { p_dispositivo: 'OVERDRIVE-SIM' });
+});
+
+test('on_unido', async () => {
+  let unidos = 0;
+  const rest = { pendientes: async () => [] };
+  const canal = crearCanal({ url: URL, key: KEY, dispositivoId: 'X', WebSocketImpl: FakeWS, rest, onUnido: () => { unidos++; } });
+  try {
+    canal.conectar();
+    const ws = FakeWS.ultimo;
+    ws.abrir();
+    ws.recibir({ topic: 'realtime:overdrive-X', event: 'phx_reply', ref: ws.enviados[0].ref, payload: { status: 'ok' } });
+    assert.equal(unidos, 1);
+  } finally { canal.cerrar(); }
+});

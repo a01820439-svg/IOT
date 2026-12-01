@@ -120,4 +120,20 @@ do $$ begin
 end $$;
 rollback;
 
-select 'ok: 12 pruebas RLS/RPC' as resultado;
+
+-- comandos_pendientes_caduca (migración 20261201180000)
+begin;
+do $$ declare v_viejo bigint; v_nuevo bigint; n int; begin
+  insert into comando (dispositivo_id, tipo, creado_en) values ('OVERDRIVE-SIM', 'iniciar', now() - interval '10 minutes') returning id into v_viejo;
+  insert into comando (dispositivo_id, tipo) values ('OVERDRIVE-SIM', 'sonar_buzzer') returning id into v_nuevo;
+  set local role anon;
+  select count(*) into n from comandos_pendientes('OVERDRIVE-SIM') c where c.id = v_nuevo;
+  if n <> 1 then raise exception 'FALLO pendientes_devuelve_reciente'; end if;
+  select count(*) into n from comandos_pendientes('OVERDRIVE-SIM') c where c.id = v_viejo;
+  if n <> 0 then raise exception 'FALLO pendientes_omite_viejo'; end if;
+  reset role;
+  if (select estado from comando where id = v_viejo) <> 'rechazado' then raise exception 'FALLO pendientes_expira_viejo'; end if;
+end $$;
+rollback;
+
+select 'ok: 13 pruebas RLS/RPC' as resultado;

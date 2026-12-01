@@ -201,3 +201,29 @@ test('led_color', () => {
   const malo = cmd(m, 2, 'led', 10, { modo: 'on', color: 'azul' });
   assert.equal(de(malo, 'marcar_comando')[0].estado, 'rechazado');
 });
+
+test('reloj_no_retrocede', () => {
+  const m = enEnfoque();
+  m.paso({ tipo: 'distancia', cm: CEL, umbral: UMBRAL, ahora: 6001 });
+  const a = m.paso({ tipo: 'tick', ahora: 6000 });          // evento con reloj más viejo
+  assert.equal(de(a, 'finalizar_sesion').length, 0);
+  correr(m, 6250, 16_250, CEL);
+  const s = m.snapshot().segundosRestantes;
+  assert.ok(s >= 49 && s <= 51, `restante ${s}`);           // ~10 s descontados, no doble conteo
+});
+
+test('detener_no_reinicia', () => {
+  const m = enEnfoque();
+  correr(m, 6000, 6500, NADA);                              // levanta
+  correr(m, 6500, 7000, CEL);                               // regresa (presenteDesde = 6750)
+  correr(m, 7000, 20_000, CEL);
+  cmd(m, 1, 'detener', 20_000);
+  const a = correr(m, 20_000, 30_000, CEL);                 // celular sigue en la base
+  assert.equal(de(a, 'iniciar_sesion').length, 0);
+  assert.equal(m.snapshot().fase, 'inactivo');
+  const b = crearMaquina(CFG);
+  cmd(b, 2, 'iniciar', 0);                                  // inicio remoto sin celular
+  correr(b, 0, 10_000, CEL);                                // pone el celular
+  cmd(b, 3, 'detener', 10_000);
+  assert.equal(de(correr(b, 10_000, 20_000, CEL), 'iniciar_sesion').length, 0);
+});
