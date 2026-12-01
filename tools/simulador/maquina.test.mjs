@@ -192,3 +192,12 @@ test('reportes', () => {
   const vuelta = correr(m, 6500, 7000, CEL);
   assert.equal(de(vuelta, 'reportar_estado').length, 1);
 });
+
+test('led_color', () => {
+  const m = crearMaquina(CFG);
+  const a = cmd(m, 1, 'led', 0, { modo: 'on', color: '#00aaff', segundos: 3 });
+  assert.deepEqual(de(a, 'led'), [{ tipo: 'led', modo: 'on', color: '#00aaff' }]);
+  assert.equal(de(a, 'evento')[0].valor, 'on #00aaff');
+  const malo = cmd(m, 2, 'led', 10, { modo: 'on', color: 'azul' });
+  assert.equal(de(malo, 'marcar_comando')[0].estado, 'rechazado');
+});

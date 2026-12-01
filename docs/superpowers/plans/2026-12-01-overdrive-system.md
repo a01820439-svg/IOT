@@ -34,7 +34,7 @@
   | HC-SR04 | Trig 26, Echo 27 |
   | DHT11 | 4 |
   | LDR | 34 |
-  | LED | 13 |
+  | LED (Freenove 8 RGB LED Module, WS2812 data, VCC 5 V) | 13 |
 
 - LDR calibration: `LUZ_MIN_RAW=200`, `LUZ_MAX_RAW=3800`.
 - Timing constants, shared by firmware and simulator under these exact names:

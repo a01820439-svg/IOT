@@ -227,11 +227,14 @@ export function crearMaquina(configInicial) {
       }
       case 'led': {
         if (!MODOS_LED.has(parametros.modo)) return marcar(id, 'rechazado', 'modo de LED inválido');
+        const color = parametros.color;
+        if (color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(color)) return marcar(id, 'rechazado', 'color inválido (usa #rrggbb)');
         const segundos = Number(parametros.segundos) > 0 ? Number(parametros.segundos) : 5;
         ledOverride = { modo: parametros.modo, hasta: ahora + segundos * 1000 };
-        emitir({ tipo: 'led', modo: parametros.modo });
-        evento('led', 'comando', parametros.modo);
-        return marcar(id, 'ejecutado', `led ${parametros.modo}`);
+        emitir(color ? { tipo: 'led', modo: parametros.modo, color } : { tipo: 'led', modo: parametros.modo });
+        const desc = color ? `${parametros.modo} ${color}` : parametros.modo;
+        evento('led', 'comando', desc);
+        return marcar(id, 'ejecutado', `led ${desc}`);
       }
       case 'recargar_config':
         emitir({ tipo: 'recargar_config' });
