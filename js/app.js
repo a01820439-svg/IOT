@@ -203,7 +203,7 @@ async function cambiarDispositivo(id) {
 function pintarSelector() {
   const sel = document.getElementById('device-select');
   sel.innerHTML = store.dispositivos.map((d) =>
-    `<option value="${escapeHtml(d.id)}">${escapeHtml(d.id)}${d.nombre ? ` · ${escapeHtml(d.nombre)}` : ''}</option>`).join('');
+    `<option value="${escapeHtml(d.id)}" title="${escapeHtml(d.nombre ?? '')}">${escapeHtml(d.id)}</option>`).join('');
   sel.value = idActual;
 }
 
