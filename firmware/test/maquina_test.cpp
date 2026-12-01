@@ -133,6 +133,21 @@ int main() {
     CHECK(cuenta(correr(m, 6000, 6500, NADA), A_REPORTAR) == 1);
     CHECK(cuenta(correr(m, 6500, 7000, CEL), A_REPORTAR) == 1);
   });
+  prueba("reloj_no_retrocede", [] {
+    Maquina m = enEnfoque();
+    m.distancia(CEL, UMBRAL, 6001);
+    R a = junta(m, m.tick(6000));
+    CHECK(cuenta(a, A_FINALIZAR_SESION) == 0); CHECK(m.snapshot().fase == ENFOQUE);
+    correr(m, 6250, 16250, CEL);
+    int32_t s = m.snapshot().segundosRestantes; CHECK(s >= 49 && s <= 51);
+  });
+  prueba("detener_no_reinicia", [] {
+    Maquina m = enEnfoque(); correr(m, 6000, 6500, NADA); correr(m, 6500, 7000, CEL); correr(m, 7000, 20000, CEL);
+    cmd(m, 1, C_DETENER, 20000);
+    CHECK(cuenta(correr(m, 20000, 30000, CEL), A_INICIAR_SESION) == 0); CHECK(m.snapshot().fase == INACTIVO);
+    Maquina b(CFG()); cmd(b, 2, C_INICIAR, 0); correr(b, 0, 10000, CEL); cmd(b, 3, C_DETENER, 10000);
+    CHECK(cuenta(correr(b, 10000, 20000, CEL), A_INICIAR_SESION) == 0);
+  });
   printf("\n%d pruebas, %d fallos\n", pruebas, fallos);
   return fallos ? 1 : 0;
 }

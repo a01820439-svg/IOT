@@ -16,7 +16,8 @@ namespace od {
 
 const uint32_t LATIDO_WS_MS = 25000;
 const uint32_t CATCHUP_MS = 5000;
-const uint32_t REINTENTO_MS = 2000;
+const uint32_t REINTENTO_MS = 2000;       // primer reintento; luego se duplica
+const uint32_t REINTENTO_MAX_MS = 30000;
 const uint32_t REINTENTO_WIFI_MS = 5000;
 const uint8_t  MAX_OPS = 32;
 
@@ -38,6 +39,8 @@ struct Op {
 typedef void (*FnComando)(const Comando&);
 typedef void (*FnConfig)(JsonObjectConst);
 typedef void (*FnSesion)(int64_t);
+typedef void (*FnUnido)();
+typedef String (*FnReporte)();   // arma el cuerpo de reportar_estado al momento de enviarlo
 
 inline TipoComando tipoDeTexto(const char* t) {
   if (!strcmp(t, "iniciar")) return C_INICIAR;
@@ -85,12 +88,14 @@ class Red {
   int64_t sesionActual = 0;   // la escribe esIniciar; la lee la sustitución de marcadores
   bool faseActiva = false;    // la actualiza el .ino en cada vuelta (enfoque/alerta)
 
-  void begin(FnComando onComando, FnConfig onConfig, FnSesion onSesion) {
+  void begin(FnComando onComando, FnConfig onConfig, FnSesion onSesion, FnUnido onUnido, FnReporte armarReporte) {
     g_red = this;
-    cbComando = onComando; cbConfig = onConfig; cbSesion = onSesion;
+    cbComando = onComando; cbConfig = onConfig; cbSesion = onSesion; cbUnido = onUnido; cbReporte = armarReporte;
     tls.setInsecure();        // HTTPS sin validar certificado (aceptado para el proyecto)
+    tls.setHandshakeTimeout(4);   // segundos (el default es 120 s y congelaría el loop)
     http.setReuse(true);
-    http.setTimeout(8000);
+    http.setConnectTimeout(2500);
+    http.setTimeout(4000);
     ws.beginSSL(SUPABASE_HOST, 443, "/realtime/v1/websocket?apikey=" SUPABASE_KEY "&vsn=1.0.0", "", "");
     ws.onEvent(alEventoWs);
     ws.setReconnectInterval(3000);
@@ -116,7 +121,9 @@ class Red {
     return true;
   }
 
-  void loop(uint32_t ahora) {
+  // permitirHttp=false (p. ej. mientras suena el buzzer) pospone las peticiones
+  // bloqueantes; el WebSocket sigue atendiéndose.
+  void loop(uint32_t ahora, bool permitirHttp = true) {
     if (WiFi.status() != WL_CONNECTED) {
       if (ahora - ultimoIntentoWifi >= REINTENTO_WIFI_MS) {
         ultimoIntentoWifi = ahora;
@@ -132,12 +139,18 @@ class Red {
       snprintf(m, sizeof m, "{\"topic\":\"phoenix\",\"event\":\"heartbeat\",\"payload\":{},\"ref\":\"%lu\"}", (unsigned long)++ref);
       ws.sendTXT(m);
     }
-    if (catchupPendiente || (!wsUnido && ahora - ultimoCatchup >= CATCHUP_MS)) {
+    if (!permitirHttp) return;
+    if (unidoPendiente) {
+      unidoPendiente = false;
+      if (cbUnido) cbUnido();     // p. ej. recargar configuración si falló al arrancar
+    }
+    // Mientras la cola esté fallando (Supabase inalcanzable) no se agrega otra petición bloqueante.
+    if (!fallando && (catchupPendiente || (!wsUnido && ahora - ultimoCatchup >= CATCHUP_MS))) {
       catchupPendiente = false;
       ultimoCatchup = ahora;
       ponerseAlDia();
     }
-    if (nOps && ahora - ultimoFallo >= (fallando ? REINTENTO_MS : 0)) bombearUna(ahora);
+    if (nOps && (!fallando || ahora - ultimoFallo >= espera)) bombearUna(ahora);
   }
 
  private:
@@ -147,6 +160,10 @@ class Red {
   FnComando cbComando = nullptr;
   FnConfig cbConfig = nullptr;
   FnSesion cbSesion = nullptr;
+  FnUnido cbUnido = nullptr;
+  FnReporte cbReporte = nullptr;
+  uint32_t espera = REINTENTO_MS;
+  bool unidoPendiente = false;
 
   Op ops[MAX_OPS];
   uint8_t nOps = 0;
@@ -192,12 +209,13 @@ class Red {
 
   void bombearUna(uint32_t ahora) {
     Op& o = ops[0];
-    String cuerpo = sustituir(o.cuerpo);
+    String cuerpo = sustituir((o.esReporte && cbReporte) ? cbReporte().c_str() : o.cuerpo);
     String ruta = o.rpc ? String("rpc/") + o.ruta : String(o.ruta);
     String resp;
     int c = pedir("POST", ruta, cuerpo.c_str(), !o.rpc, o.esIniciar ? &resp : nullptr);
     if (c >= 200 && c < 300) {
       fallando = false;
+      espera = REINTENTO_MS;
       bool iniciar = o.esIniciar;
       quitar(0);
       if (iniciar) {
@@ -206,8 +224,10 @@ class Red {
         if (cbSesion) cbSesion(sesionActual);
       }
     } else if (reintentable(c)) {
+      if (fallando) espera = min(espera * 2, REINTENTO_MAX_MS);
       fallando = true;
-      ultimoFallo = ahora;
+      ultimoFallo = millis();
+      Serial.printf("[BD] reintento en %lu ms\n", (unsigned long)espera);
     } else {
       Serial.printf("[BD] descartada %s (%d)\n", ruta.c_str(), c);
       fallando = false;
@@ -232,7 +252,8 @@ class Red {
 
   void ponerseAlDia() {
     String r;
-    if (pedir("GET", "comando?dispositivo_id=eq." DISPOSITIVO_ID "&estado=eq.pendiente&order=id&select=*", nullptr, false, &r) != 200) return;
+    // El servidor caduca los pendientes de más de 2 min (clics hechos con la base apagada).
+    if (pedir("POST", "rpc/comandos_pendientes", "{\"p_dispositivo\":\"" DISPOSITIVO_ID "\"}", false, &r) != 200) return;
     JsonDocument doc;
     if (deserializeJson(doc, r)) return;
     for (JsonObjectConst rec : doc.as<JsonArrayConst>()) entregar(rec);
@@ -269,6 +290,7 @@ class Red {
       if (!strcmp(doc["payload"]["status"] | "", "ok")) {
         wsUnido = true;
         catchupPendiente = true;   // se hace en loop(), fuera del callback
+        unidoPendiente = true;
         Serial.println("[WS] unido");
       } else {
         Serial.println("[WS] join rechazado");

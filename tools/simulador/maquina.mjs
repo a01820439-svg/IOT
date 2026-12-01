@@ -55,6 +55,7 @@ export function crearMaquina(configInicial) {
   }
 
   function iniciar(ahora) {
+    presenteDesde = null;   // el auto-inicio se rearma solo cuando el celular vuelve a ponerse
     sesionId = null;
     restanteMs = cfg.duracion_enfoque_min * 60_000;
     enfocadoMs = 0;
@@ -93,6 +94,7 @@ export function crearMaquina(configInicial) {
     finalizar('abandonada');
     evento('lcd', 'fin', 'sesión abandonada');
     sesionId = null;
+    presenteDesde = null;   // detener/abandono no debe auto-reiniciar con el celular puesto
     cambiarFase('inactivo');
   }
 
@@ -117,7 +119,8 @@ export function crearMaquina(configInicial) {
   // Avanza los contadores de la fase con el tiempo transcurrido.
   function avanzar(ahora) {
     if (reloj === null) { reloj = ahora; return; }
-    const dt = Math.max(0, ahora - reloj);
+    if (ahora <= reloj) return;   // un evento con reloj más viejo no retrocede el reloj
+    const dt = ahora - reloj;
     reloj = ahora;
     if (fase === 'enfoque') {
       const usado = Math.min(dt, restanteMs);

@@ -170,7 +170,8 @@ int leerLuzRaw() {
 // ---------------- Acciones de la máquina → hardware y nube ----------------
 String json(JsonDocument& d) { String s; serializeJson(d, s); return s; }
 
-void reportarEstado() {
+// Se llama al ENVIAR el reporte (red.h), así segundos_restantes coincide con el now() del servidor.
+String cuerpoReporte() {
   Snapshot s = maq.snapshot();
   JsonDocument d;
   d["p_dispositivo"] = DISPOSITIVO_ID;
@@ -179,8 +180,10 @@ void reportarEstado() {
   d["p_segundos"] = s.segundosRestantes;
   d["p_presente"] = s.presente;
   d["p_levantamientos"] = s.levantamientos;
-  red.encolarRpc("reportar_estado", json(d), false, true);
+  return json(d);
 }
+
+void reportarEstado() { red.encolarRpc("reportar_estado", "{}", false, true); }
 
 void cargarConfig();
 
@@ -198,7 +201,7 @@ void ejecutar(uint8_t n) {
         d["p_segundos"] = a.n1;
         d["p_levantamientos"] = a.n2;
         red.encolarRpc("finalizar_sesion", json(d));
-        Serial.printf("[FASE] sesión %s: %d s enfocados, %d levantamientos\n", a.s1, a.n1, a.n2);
+        Serial.printf("[FASE] sesión %s: %d s enfocados, %d levantamientos\n", a.s1, (int)a.n1, (int)a.n2);
         break;
       }
       case A_REPORTAR: reportarEstado(); break;
@@ -260,6 +263,7 @@ void cargarConfig() {
 void alComando(const Comando& c) { ejecutar(maq.comando(c, millis())); }
 void alConfig(JsonObjectConst o) { aplicarConfig(o); }
 void alSesion(int64_t id) { ejecutar(maq.sesionIniciada(id)); }
+void alUnido() { cargarConfig(); }   // re-lee la configuración en cada (re)conexión
 
 void guardarLectura(float cm) {
   float t = dht.readTemperature();
@@ -311,7 +315,7 @@ void setup() {
     escribirLcd("OVERDRIVE", "Sin WiFi");
   }
 
-  red.begin(alComando, alConfig, alSesion);
+  red.begin(alComando, alConfig, alSesion, alUnido, cuerpoReporte);
   cargarConfig();
   tocar("corto");
   reportarEstado();
@@ -319,14 +323,16 @@ void setup() {
 }
 
 void loop() {
-  uint32_t ahora = millis();
-  red.loop(ahora);
+  // Sin peticiones HTTP mientras suena un patrón: el tono no se queda pegado.
+  red.loop(millis(), patron == nullptr);
+  uint32_t ahora = millis();          // un solo reloj por vuelta, tomado después de la red
   buzzerLoop(ahora);
 
   if (ahora - tMuestra >= MUESTREO_PRESENCIA_MS) {
     tMuestra = ahora;
     ultimaDistancia = medirCm();
-    ejecutar(maq.distancia(ultimaDistancia, umbralCm, millis()));
+    ahora = millis();
+    ejecutar(maq.distancia(ultimaDistancia, umbralCm, ahora));
   }
   if (ahora - tTick >= TICK_MS) {
     tTick = ahora;

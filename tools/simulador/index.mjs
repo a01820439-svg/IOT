@@ -32,13 +32,14 @@ let ultimaLcdMs = 0;
 const conSesion = () => (['enfoque', 'alerta'].includes(maquina.snapshot().fase) ? sesionActual : null);
 
 function reportarEstado() {
-  const s = maquina.snapshot();
+  // El estado se toma al ENVIAR (no al encolar): si la cola tardó, segundos_restantes
+  // sigue coincidiendo con el now() que sella el servidor.
   cola.encolar({
     tipo: 'rpc', nombre: 'reportar_estado',
-    args: () => ({
+    args: () => { const s = maquina.snapshot(); return {
       p_dispositivo: id, p_fase: s.fase, p_sesion: ['enfoque', 'alerta'].includes(s.fase) ? sesionActual : null,
       p_segundos: s.segundosRestantes, p_presente: s.presente, p_levantamientos: s.levantamientos,
-    }),
+    }; },
   });
 }
 
@@ -131,6 +132,7 @@ const canal = crearCanal({
   WebSocketImpl: sinWs ? class { constructor() { setTimeout(() => this.onclose?.({ code: 1006 }), 0); } send() {} close() {} } : globalThis.WebSocket,
   onComando: (c) => { log(`[CMD] recibido ${c.id} ${c.tipo} ${JSON.stringify(c.parametros)}`, 'cian'); procesar(maquina.paso({ tipo: 'comando', comando: c, ahora: Date.now() })); },
   onConfig: () => recargarConfig(),
+  onUnido: () => recargarConfig(),
   log: (m) => log(m, 'cian'),
 });
 canal.conectar();

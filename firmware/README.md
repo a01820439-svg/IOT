@@ -51,8 +51,10 @@ Do the steps in order. If an expected line doesn't appear, check the right-hand 
 | 6 | Put the phone on the base | After about 5 s: `[FASE] inactivo -> enfoque`, `[BD] sesión N abierta`. LCD `ENFOQUE    24:59`. The first LED of the ring lights amber. | No change: check the distance with the phone on top. It must be ≤ the threshold (8 cm by default). |
 | 7 | Lift the phone | `[FASE] enfoque -> alerta`. Buzzer beeps every 3 s. Ring flashes red. LCD `ALERTA` + `Cel:NO` | No sound: buzzer on GPIO 25, and is it passive? Is `modo_silencioso` off? |
 | 8 | Put it back | `[FASE] alerta -> enfoque`. The countdown resumes. | |
+| 8b | Leave the phone on for over 60 s | The LCD keeps counting down second by second. There's no `sesión completada` before the configured duration. | It completes instantly: report it. This was a fixed bug, and the board may have old firmware. |
 | 9 | Dashboard → `sonar_buzzer` | `[CMD] recibido …`, then `[CMD] … ejecutado (buzzer corto)` within about 1 s | Arrives only after 5 s: the WebSocket isn't joined (check step 4). |
 | 10 | Dashboard → `led` with a color | The whole ring turns that color for the given seconds | Nothing: S is on IN (not OUT)? V on 5 V? |
+| 10b | Dashboard → `detener` with the phone on the base | `[FASE] … -> inactivo`, and it **stays** idle. No new `sesión N abierta` appears. | A new session starts by itself: old firmware (fixed bug). |
 | 11 | Dashboard → change `duracion_enfoque_min` | `[CFG] enfoque=… min …`. Applies from the next session. | |
 
 For a quick demo, set `duracion_enfoque_min = 1` and `duracion_descanso_min = 1` from the dashboard.

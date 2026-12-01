@@ -36,8 +36,9 @@ export function crearRest({ url, key, fetchImpl = globalThis.fetch }) {
       if (!filas?.length) throw new Error(`Sin configuración para ${id}`);
       return filas[0];
     },
+    // El servidor caduca los pendientes de más de 2 min y devuelve el resto (el dispositivo no tiene reloj).
     pendientes: (id) =>
-      pedir(`comando?dispositivo_id=eq.${encodeURIComponent(id)}&estado=eq.pendiente&order=id&select=*`, { headers: headers() }),
+      pedir('rpc/comandos_pendientes', { method: 'POST', headers: headers(), body: JSON.stringify({ p_dispositivo: id }) }),
   };
 }
 
@@ -95,7 +96,7 @@ export function crearCanal({
   url, key, dispositivoId,
   WebSocketImpl = globalThis.WebSocket,
   rest = crearRest({ url, key }),
-  onComando = () => {}, onConfig = () => {}, log = () => {},
+  onComando = () => {}, onConfig = () => {}, onUnido = () => {}, log = () => {},
 }) {
   const wsUrl = `${url.replace(/^http/, 'ws')}/realtime/v1/websocket?apikey=${encodeURIComponent(key)}&vsn=1.0.0`;
   const topic = `realtime:overdrive-${dispositivoId}`;
@@ -154,6 +155,7 @@ export function crearCanal({
         backoff = 1000;
         detenerCatchup();
         log('[WS] unido');
+        onUnido();
         ponerseAlDia();
       } else {
         log(`[WS] join rechazado: ${JSON.stringify(m.payload)}`);

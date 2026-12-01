@@ -179,6 +179,7 @@ class Maquina {
   }
 
   void iniciar(uint32_t ahora) {
+    hayPresenteDesde = false;   // el auto-inicio se rearma solo cuando el celular vuelve a ponerse
     sesionId = 0;
     restanteMs = totalMs = (int32_t)cfg.duracion_enfoque_min * 60000;
     enfocadoMs = 0;
@@ -218,6 +219,7 @@ class Maquina {
     finalizar("abandonada");
     evento("lcd", "fin", "sesión abandonada");
     sesionId = 0;
+    hayPresenteDesde = false;   // detener/abandono no debe auto-reiniciar con el celular puesto
     cambiarFase(INACTIVO);
   }
 
@@ -242,6 +244,9 @@ class Maquina {
 
   void avanzar(uint32_t ahora) {
     if (!relojIniciado) { reloj = ahora; relojIniciado = true; return; }
+    // Un evento con un `ahora` más viejo (p. ej. tomado antes de una petición HTTP)
+    // no debe retroceder el reloj: con uint32 la resta daría ~4e9 ms.
+    if ((int32_t)(ahora - reloj) <= 0) return;
     uint32_t dt = ahora - reloj;
     reloj = ahora;
     if (fase == ENFOQUE) {

@@ -82,6 +82,8 @@ export function crearOverdrive({ createClient, url = SUPABASE_URL, key = SUPABAS
       if (sessionId != null) q = q.eq('sesion_id', sessionId);
       return filas(q.order('registrado_en', { ascending: false }).limit(limit));
     },
+    listCommands: (id, { limit = 20 } = {}) =>
+      filas(porDispositivo('comando', id).order('creado_en', { ascending: false }).limit(limit)),
     getState: (id) => una(porDispositivo('estado_dispositivo', id)),
     dailyFocus: (id, { days = 14 } = {}) =>
       filas(porDispositivo('v_enfoque_diario', id).order('dia', { ascending: false }).limit(days)),

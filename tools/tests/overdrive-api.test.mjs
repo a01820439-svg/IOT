@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { tiempoRestante } from '../../js/api/overdrive-api.js';
+import { tiempoRestante, crearOverdrive } from '../../js/api/overdrive-api.js';
 
 const T = Date.parse('2026-12-01T12:00:00Z');
 const est = (fase, segundos_restantes) => ({ fase, segundos_restantes, actualizado_en: new Date(T).toISOString() });
@@ -37,4 +37,33 @@ test('inactivo', () => {
 test('null_estado', () => {
   assert.deepEqual(tiempoRestante(null, T),
     { fase: 'inactivo', segundos: 0, pausado: false, desconectado: true });
+});
+
+// Cliente falso: registra la cadena de llamadas del query builder de supabase-js.
+function clienteFalso(filas = []) {
+  const llamadas = [];
+  const builder = new Proxy({}, {
+    get(_, prop) {
+      if (prop === 'then') return (res) => res({ data: filas, error: null });
+      return (...args) => { llamadas.push([prop, ...args]); return builder; };
+    },
+  });
+  const createClient = () => ({ from: (t) => { llamadas.push(['from', t]); return builder; } });
+  return { createClient, llamadas };
+}
+
+test('listCommands_mas_nuevos_primero', async () => {
+  const { createClient, llamadas } = clienteFalso([{ id: 2 }, { id: 1 }]);
+  const api = crearOverdrive({ createClient });
+  assert.deepEqual(await api.data.listCommands('OVERDRIVE-01', { limit: 5 }), [{ id: 2 }, { id: 1 }]);
+  assert.deepEqual(llamadas, [
+    ['from', 'comando'], ['select', '*'], ['eq', 'dispositivo_id', 'OVERDRIVE-01'],
+    ['order', 'creado_en', { ascending: false }], ['limit', 5],
+  ]);
+});
+
+test('listCommands_limite_por_defecto', async () => {
+  const { createClient, llamadas } = clienteFalso();
+  await crearOverdrive({ createClient }).data.listCommands('X');
+  assert.deepEqual(llamadas.at(-1), ['limit', 20]);
 });
